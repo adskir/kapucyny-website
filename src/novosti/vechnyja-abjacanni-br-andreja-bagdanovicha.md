@@ -5,6 +5,7 @@ date: 2026-11-27
 excerpt: "21 лістапада ў касцёле св. а. Піо ў Маладзечне бр. Андрэй Багдановіч склаў вечныя манаскія абяцанні ў Ордэне Меншых Братоў Капуцынаў."
 description: "21 лістапада 2026 г. у Маладзечне бр. Андрэй Багдановіч склаў вечныя манаскія абяцанні ў Ордэне Меншых Братоў Капуцынаў. Тэкст, гамілія і фотагалерэя."
 image: "/images/uploads/naviny/2026-11-21-vechnyja-abjacanni/20.jpg"
+image_position: "center 10%"
 permalink: /naviny/vechnyja-abjacanni-br-andreja-bagdanovicha/
 gallery:
   - image: "/images/uploads/naviny/2026-11-21-vechnyja-abjacanni/01.jpg"

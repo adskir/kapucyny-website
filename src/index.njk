@@ -56,9 +56,17 @@ eleventyExcludeFromCollections: true
     <div class="news-grid">
       {% for post in collections.novosti | limit(3) %}
       <a href="{{ post.url }}" class="news-card reveal">
-        <span class="news-date">{{ post.data.date | dateBy }}</span>
-        <h3>{{ post.data.title }}</h3>
-        <p>{{ post.data.excerpt }}</p>
+        {#- фота навіны; калі фота няма — фірмовая плашка з эмблемай, каб карткі былі аднолькавыя -#}
+        {%- if post.data.image %}
+        <div class="news-card-img"{% if post.data.image_position %} style="--news-img-pos: {{ post.data.image_position }};"{% endif %}>{% image post.data.image, post.data.title, "(min-width: 800px) 400px, 100vw" %}</div>
+        {%- else %}
+        <div class="news-card-img news-card-img--default" aria-hidden="true"><img src="/images/logo-white.svg" alt="" width="64" height="64"></div>
+        {%- endif %}
+        <div class="news-card-body">
+          <span class="news-date">{{ post.data.date | dateBy }}</span>
+          <h3>{{ post.data.title }}</h3>
+          <p>{{ post.data.excerpt }}</p>
+        </div>
       </a>
       {% endfor %}
     </div>
