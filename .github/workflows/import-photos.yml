@@ -1,0 +1,29 @@
+# ЧАСОВЫ: загрузка фота артыкула з pio.by. Галінка будзе выдалена пасля загрузкі.
+name: Import photos (temp)
+on:
+  push:
+    branches: [tmp-import-photos]
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download page and photos
+        run: |
+          mkdir -p out/photos
+          URL="https://pio.by/padzei/1111-u-svata-ahvaravanna-panny-maryi-br-andrej-bagdanovic-sklau-vecnya-manaskia-abacanni"
+          curl -sL -A "Mozilla/5.0" "$URL" -o out/page.html
+          wc -c out/page.html
+          grep -oE '(src|href)="[^"]*21\.11\.2026vechshandreib/[^"]+\.(jpe?g|JPE?G|png)"' out/page.html | sed -E 's/^(src|href)="//; s/"$//' > out/order-raw.txt
+          awk '!seen[$0]++' out/order-raw.txt > out/order.txt
+          wc -l out/order-raw.txt out/order.txt
+          while read -r u; do
+            case "$u" in http*) full="$u";; /*) full="https://pio.by$u";; *) full="https://pio.by/$u";; esac
+            f=$(basename "$u")
+            curl -sfL -A "Mozilla/5.0" "$full" -o "out/photos/$f" || echo "FAILED $full"
+          done < out/order.txt
+          ls out/photos | wc -l; du -sh out/photos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pio-photos
+          path: out/
+          retention-days: 3
