@@ -36,9 +36,40 @@ async function imageShortcode(src, alt, sizes = "(min-width: 800px) 800px, 100vw
   });
 }
 
+// Мініяцюры для фотагалерэй навін: толькі webp, 2 памеры — менш файлаў для выкладкі па FTP.
+// Поўнае фота адкрываецца ў прагляднiку (lightbox) па спасылцы на арыгінал.
+async function thumbShortcode(src, alt) {
+  if (!src) return "";
+  const inputPath = src.startsWith("/") ? "src" + src : src;
+  if (!fs.existsSync(inputPath)) {
+    console.warn(`[thumb shortcode] Файл не знойдзены, прапускаю: ${inputPath}`);
+    return "";
+  }
+  const metadata = await eleventyImage(inputPath, {
+    widths: [480, 960],
+    formats: ["webp"],
+    outputDir: "./.cache/img/",
+    urlPath: "/images/uploads/optimized/",
+    cacheOptions: { duration: "*", directory: "./.cache/eleventy-img-cache/" },
+  });
+  return eleventyImage.generateHTML(metadata, {
+    alt: alt || "",
+    sizes: "(min-width: 900px) 300px, (min-width: 600px) 45vw, 100vw",
+    loading: "lazy",
+    decoding: "async",
+  }, { whitespaceMode: "inline" });
+}
+
 module.exports = function (eleventyConfig) {
   eleventyConfig.addDataExtension("yml, yaml", (contents) => yaml.load(contents));
   eleventyConfig.addAsyncShortcode("image", imageShortcode);
+  eleventyConfig.addAsyncShortcode("thumb", thumbShortcode);
+
+  // Фота, устаўленыя ў тэкст (markdown), грузяцца толькі калі да іх даскралілі
+  eleventyConfig.addTransform("lazy-images", function (content) {
+    if (!(this.page.outputPath || "").endsWith(".html")) return content;
+    return content.replace(/<img(?![^>]*\bloading=)([^>]*?)>/g, '<img loading="lazy" decoding="async"$1>');
+  });
 
   // NOTE: we deliberately do NOT use addPassthroughCopy for ./.cache/img here.
   // Passthrough copies are captured at the START of the build, but the image

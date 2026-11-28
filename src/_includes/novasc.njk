@@ -9,8 +9,20 @@ layout: base.njk
   <div class="article">
     {% if image %}{% image image, title %}{% endif %}
     {{ content | safe }}
-    <div style="margin-top:36px;">
-      <a href="/" class="btn-outline">← Галоўная</a>
+  </div>
+
+  {% if gallery and gallery.length %}
+  <div class="container news-gallery">
+    <h2 class="news-gallery-title">Фотагалерэя <small>{{ gallery.length }} фота</small></h2>
+    <div class="gallery-grid">
+      {% for photo in gallery %}
+      <a class="gallery-item" href="{{ photo.image }}" data-lightbox="news" aria-label="Адкрыць фота {{ loop.index }} з {{ gallery.length }}">{% thumb photo.image, title + " — фота " + loop.index %}</a>
+      {% endfor %}
     </div>
+  </div>
+  {% endif %}
+
+  <div class="article" style="margin-top:36px;">
+    <a href="/naviny/" class="btn-outline">← Усе навіны</a>
   </div>
 </section>

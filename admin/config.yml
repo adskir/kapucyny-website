@@ -93,6 +93,15 @@ collections:
       - { label: "Фота", name: "image", widget: "image", required: false }
       - { label: "Кароткі анонс", name: "excerpt", widget: "text" }
       - { label: "Тэкст навіны", name: "body", widget: "markdown" }
+      - label: "Фотагалерэя"
+        name: "gallery"
+        widget: "list"
+        required: false
+        collapsed: true
+        summary: "{{fields.image}}"
+        hint: "Фота паказваюцца пад тэкстам сеткай; па націску адкрываюцца буйна і гартаюцца."
+        fields:
+          - { label: "Фота", name: "image", widget: "image" }
       - { label: "URL старонкі", name: "permalink", widget: "string", hint: "Напрыклад /naviny/nazva-navіny/" }
 
   # ── БІБЛІЯТЭКА ──

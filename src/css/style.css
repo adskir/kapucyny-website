@@ -34,7 +34,7 @@ body {
   overflow-x: hidden;
 }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 
 .container { max-width: var(--container-w); margin: 0 auto; padding: 0 24px; }
@@ -496,3 +496,25 @@ a.footer-contact-item:hover { color: var(--gold-light); }
   color: var(--text-mid);
   text-align: center;
 }
+
+/* ── NEWS GALLERY + LIGHTBOX ── */
+.news-gallery { margin-top: 48px; }
+.news-gallery-title { font-family: var(--font-display); font-size: 1.4rem; color: var(--brown-deep); margin-bottom: 4px; }
+.news-gallery-title small { font-family: var(--font-serif); font-size: 15px; color: var(--text-mid); font-weight: 400; margin-left: 8px; }
+/* у навінах — роўная сетка ў храналагічным парадку (злева направа), а не «мазаіка» па слупках */
+.news-gallery .gallery-grid { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.news-gallery .gallery-item { display: block; margin: 0; cursor: zoom-in; overflow: hidden; aspect-ratio: 4 / 3; background: var(--cream-dark, #efe4cf); }
+.news-gallery .gallery-item picture, .news-gallery .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.news-gallery .gallery-item img { transition: transform .35s ease, opacity .35s ease; }
+.news-gallery .gallery-item:hover img { transform: scale(1.03); opacity: .92; }
+
+.lb { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 10, 4, .94); display: flex; align-items: center; justify-content: center; }
+.lb[hidden] { display: none; }
+.lb img { max-width: 92vw; max-height: 86vh; width: auto; height: auto; box-shadow: 0 10px 40px rgba(0,0,0,.5); user-select: none; }
+.lb button { position: absolute; background: none; border: 0; color: #f3e6c8; cursor: pointer; font-size: 34px; line-height: 1; padding: 14px 18px; opacity: .85; }
+.lb button:hover, .lb button:focus-visible { opacity: 1; }
+.lb .lb-close { top: 8px; right: 10px; font-size: 40px; }
+.lb .lb-prev { left: 4px; top: 50%; transform: translateY(-50%); }
+.lb .lb-next { right: 4px; top: 50%; transform: translateY(-50%); }
+.lb .lb-count { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #e8cc80; font-size: 14px; letter-spacing: .08em; }
+@media (max-width: 600px) { .lb .lb-prev, .lb .lb-next { font-size: 28px; padding: 10px; } }
