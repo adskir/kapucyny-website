@@ -3,27 +3,30 @@ name: Import photos (temp)
 on:
   push:
     branches: [tmp-import-photos]
+    paths: [.github/workflows/import-photos.yml]
+permissions:
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download page and photos
         run: |
-          mkdir -p out/photos
+          mkdir -p import/photos
           URL="https://pio.by/padzei/1111-u-svata-ahvaravanna-panny-maryi-br-andrej-bagdanovic-sklau-vecnya-manaskia-abacanni"
-          curl -sL -A "Mozilla/5.0" "$URL" -o out/page.html
-          wc -c out/page.html
-          grep -oE '(src|href)="[^"]*21\.11\.2026vechshandreib/[^"]+\.(jpe?g|JPE?G|png)"' out/page.html | sed -E 's/^(src|href)="//; s/"$//' > out/order-raw.txt
-          awk '!seen[$0]++' out/order-raw.txt > out/order.txt
-          wc -l out/order-raw.txt out/order.txt
+          curl -sL -A "Mozilla/5.0" "$URL" -o import/page.html
+          # усе згадкі файлаў з тэчкі артыкула (src, href, data-*, JSON з \/)
+          sed 's#\\/#/#g' import/page.html | grep -oE '[^"'"'"' (=]*21\.11\.2026vechshandreib/[^"'"'"' )]+\.(jpe?g|JPE?G|png)' > import/all-refs.txt
+          awk '!seen[$0]++' import/all-refs.txt > import/order.txt
+          wc -l import/all-refs.txt import/order.txt
           while read -r u; do
             case "$u" in http*) full="$u";; /*) full="https://pio.by$u";; *) full="https://pio.by/$u";; esac
-            f=$(basename "$u")
-            curl -sfL -A "Mozilla/5.0" "$full" -o "out/photos/$f" || echo "FAILED $full"
-          done < out/order.txt
-          ls out/photos | wc -l; du -sh out/photos
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pio-photos
-          path: out/
-          retention-days: 3
+            f=$(echo "$u" | sed 's#.*vechshandreib/##; s#/#__#g')
+            [ -f "import/photos/$f" ] || curl -sfL -A "Mozilla/5.0" "$full" -o "import/photos/$f" || echo "FAILED $full"
+          done < import/order.txt
+          ls import/photos | wc -l; du -sh import/photos
+      - name: Commit to this temp branch
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add import && git commit -qm "temp: photos from pio.by" && git push -q
