@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          curl -s -D - https://kapucyny.by/naviny/asambleya-kapucynau-u-baranavichah/ -o p.html | head -15; wc -c p.html; head -c 600 p.html; echo; grep -o 'data-lightbox' p.html | wc -l; grep -o 'gallery' p.html | head -3
           for u in /naviny/vechnyja-abjacanni-br-andreja-bagdanovicha/ /naviny/asambleya-kapucynau-u-baranavichah/ /images/uploads/naviny/2026-11-21-vechnyja-abjacanni/72.jpg /images/uploads/naviny/2026-11-28-asambleya/08.jpg /js/main.js; do
             printf "%-70s %s\n" "$u" "$(curl -s -o /dev/null -w '%{http_code}' "https://kapucyny.by$u")"
           done
