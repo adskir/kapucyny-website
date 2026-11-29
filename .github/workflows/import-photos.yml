@@ -1,0 +1,14 @@
+# ЧАСОВЫ: дыягностыка. Галінка будзе выдалена.
+name: Diag (temp)
+on:
+  push:
+    branches: [tmp-diag]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          for u in / /css/style.css /js/main.js /naviny/; do
+            echo "=== $u"; curl -s -A "$UA" -D - -o body.txt "https://kapucyny.by$u" | grep -iE "^(HTTP|server|content-type|content-length|cache|expires|set-cookie|last-modified)"; wc -c < body.txt; head -c 1500 body.txt | tr '\n' ' ' | cut -c1-1500; echo
+          done
